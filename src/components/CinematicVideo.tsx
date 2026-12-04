@@ -39,9 +39,18 @@ export const CinematicVideo: React.FC<CinematicVideoProps> = ({
   const [hasError, setHasError] = useState<boolean>(false);
 
   useEffect(() => {
+    setHasError(false);
+  }, [mp4Src, webmSrc]);
+
+  useEffect(() => {
     const container = containerRef.current;
     const video = videoRef.current;
-    if (!container || !video) return;
+    if (!container || !video || hasError) return;
+
+    isVisibleRef.current = false;
+    hasCompletedInViewRef.current = false;
+    pendingPlayRef.current = false;
+    initialObservationHandledRef.current = false;
 
     // Enforce muted & inline flags imperatively for cross-browser autoplay compliance
     video.muted = true;
@@ -53,10 +62,23 @@ export const CinematicVideo: React.FC<CinematicVideoProps> = ({
 
       if (video.readyState === 0) {
         pendingPlayRef.current = true;
-        try {
-          video.load();
-        } catch {
-          // Ignore synchronous load error; source error listener handles failures
+        if (video.networkState === HTMLMediaElement.NETWORK_EMPTY) {
+          try {
+            video.load();
+          } catch {
+            // Ignore synchronous load error; source error listener handles failures
+          }
+        } else if (video.networkState === HTMLMediaElement.NETWORK_IDLE) {
+          const playPromise = video.play();
+          if (playPromise !== undefined) {
+            playPromise
+              .then(() => {
+                pendingPlayRef.current = false;
+              })
+              .catch(() => {
+                // Keep pendingPlayRef true so loadeddata/canplay retries cleanly
+              });
+          }
         }
         return;
       }
@@ -64,7 +86,7 @@ export const CinematicVideo: React.FC<CinematicVideoProps> = ({
       pendingPlayRef.current = false;
 
       const alreadyStartingFromBeginning =
-        allowSeamlessInitial && !video.paused && video.currentTime < 0.35;
+        allowSeamlessInitial && !video.paused && video.currentTime < 1.0;
 
       if (!alreadyStartingFromBeginning && Math.abs(video.currentTime) > 0.05) {
         try {
@@ -123,6 +145,12 @@ export const CinematicVideo: React.FC<CinematicVideoProps> = ({
       }
     };
 
+    const handlePlay = () => {
+      if (initialObservationHandledRef.current && !isVisibleRef.current) {
+        pauseAndReset();
+      }
+    };
+
     const handleEnded = () => {
       // Keep final frame visible while section remains in view
       hasCompletedInViewRef.current = true;
@@ -145,8 +173,8 @@ export const CinematicVideo: React.FC<CinematicVideoProps> = ({
             if (shouldEnter) {
               isVisibleRef.current = true;
               attemptPlayFromStart(isFirstObservation && priority);
-            } else if (isFirstObservation && !video.paused) {
-              // Ensure an autoPlay video does not continue running if page loaded scrolled past it
+            } else if (isFirstObservation && (!video.paused || priority)) {
+              // Ensure an autoPlay video does not start/continue running if loaded offscreen
               pauseAndReset();
             }
           } else {
@@ -169,6 +197,7 @@ export const CinematicVideo: React.FC<CinematicVideoProps> = ({
 
     video.addEventListener('canplay', handleReadyToPlay);
     video.addEventListener('loadeddata', handleReadyToPlay);
+    video.addEventListener('play', handlePlay);
     video.addEventListener('ended', handleEnded);
     observer.observe(container);
 
@@ -176,10 +205,11 @@ export const CinematicVideo: React.FC<CinematicVideoProps> = ({
       observer.disconnect();
       video.removeEventListener('canplay', handleReadyToPlay);
       video.removeEventListener('loadeddata', handleReadyToPlay);
+      video.removeEventListener('play', handlePlay);
       video.removeEventListener('ended', handleEnded);
       video.pause();
     };
-  }, [mp4Src, webmSrc, priority]);
+  }, [mp4Src, webmSrc, priority, hasError]);
 
   const fitClass = objectFit === 'contain' ? 'object-contain' : 'object-cover';
 
@@ -206,7 +236,12 @@ export const CinematicVideo: React.FC<CinematicVideoProps> = ({
           poster={posterSrc}
           aria-hidden={ariaHidden || undefined}
           aria-label={ariaHidden ? undefined : altText}
-          onError={() => setHasError(true)}
+          onError={(e) => {
+            // Only handle errors on the video element itself; ignore child <source> errors so WebM fallback works
+            if (e.target === e.currentTarget) {
+              setHasError(true);
+            }
+          }}
           className={`w-full h-full ${fitClass} block`}
         >
           <source
