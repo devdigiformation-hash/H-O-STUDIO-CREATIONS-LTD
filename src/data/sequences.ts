@@ -9,11 +9,13 @@ export const CINEMATIC_SEQUENCES: SequenceConfig[] = [
     ctaText: "Explore IT Services",
     ctaAction: "services",
     desktopPosition: "fullscreen",
-    folder: "/sequences/video_01/",
-    frameCount: 50,
+    mp4Src: "/videos/hero-office.mp4",
+    webmSrc: "/videos/hero-office.webm",
+    posterSrc: "/videos/hero-office-poster.webp",
+    fps: 5,
     approvedDuration: 10.00,
     approvedEndSeconds: 10.00,
-    trimPolicy: "0.000s - 10.000s (Full 50-frame approved sequence)",
+    trimPolicy: "0.000s - 10.000s (Full 50-frame sequence at 5fps; silent automatic playback)",
     validationStatus: "VERIFIED_10S"
   },
   {
@@ -24,11 +26,13 @@ export const CINEMATIC_SEQUENCES: SequenceConfig[] = [
     ctaText: "Request Technical Audit",
     ctaAction: "consultation",
     desktopPosition: "right",
-    folder: "/sequences/video_02/",
-    frameCount: 50,
+    mp4Src: "/videos/server-room.mp4",
+    webmSrc: "/videos/server-room.webm",
+    posterSrc: "/videos/server-room-poster.webp",
+    fps: 5,
     approvedDuration: 10.00,
     approvedEndSeconds: 10.00,
-    trimPolicy: "0.000s - 10.000s (Full 50-frame approved sequence)",
+    trimPolicy: "0.000s - 10.000s (Full 50-frame sequence at 5fps; silent automatic playback)",
     validationStatus: "VERIFIED_10S"
   },
   {
@@ -39,12 +43,10 @@ export const CINEMATIC_SEQUENCES: SequenceConfig[] = [
     ctaText: "Explore Solutions",
     ctaAction: "solutions",
     desktopPosition: "left",
-    folder: "/sequences/video_03/",
-    frameCount: 60,
-    approvedDuration: 14.92,
-    approvedEndSeconds: 14.92,
-    trimPolicy: "0.000s - 14.916s (Full valid clip)",
-    validationStatus: "VERIFIED_FULL"
+    approvedDuration: 10.00,
+    approvedEndSeconds: 10.00,
+    trimPolicy: "Clean Architectural Placeholder Slot",
+    validationStatus: "CLEAN_MEDIA_SLOT"
   },
   {
     id: "VIDEO_04",
@@ -54,20 +56,9 @@ export const CINEMATIC_SEQUENCES: SequenceConfig[] = [
     ctaText: "View Open Vacancies & Apply",
     ctaAction: "careers",
     desktopPosition: "right",
-    folder: "/sequences/video_04/",
-    frameCount: 40,
     approvedDuration: 10.00,
     approvedEndSeconds: 10.00,
-    trimPolicy: "0.000s - 10.000s ONLY (Excluding >= 10.000s)",
-    validationStatus: "VERIFIED_TRIMMED_10S"
+    trimPolicy: "Clean Architectural Placeholder Slot",
+    validationStatus: "CLEAN_MEDIA_SLOT"
   }
 ];
-
-export function getSequenceFrames(seq: SequenceConfig): string[] {
-  const frames: string[] = [];
-  for (let i = 1; i <= seq.frameCount; i++) {
-    const num = String(i).padStart(3, '0');
-    frames.push(`${seq.folder}frame_${num}.webp`);
-  }
-  return frames;
-}

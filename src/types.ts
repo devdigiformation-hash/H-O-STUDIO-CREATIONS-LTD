@@ -8,8 +8,10 @@ export interface SequenceConfig {
   ctaText: string;
   ctaAction: 'consultation' | 'careers' | 'services' | 'solutions';
   desktopPosition: 'fullscreen' | 'right' | 'left';
-  folder: string;
-  frameCount: number;
+  mp4Src?: string;
+  webmSrc?: string;
+  posterSrc?: string;
+  fps?: number;
   approvedDuration: number;
   approvedEndSeconds: number;
   trimPolicy: string;

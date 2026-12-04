@@ -21,14 +21,14 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   return (
     <div className="w-full">
-      {/* 1. CINEMATIC FULLSCREEN HERO (VIDEO_01: 0-15s) */}
+      {/* 1. CINEMATIC FULLSCREEN HERO (VIDEO_01: Modern IT Office 10s automatic video) */}
       <CinematicHero
         config={seq1}
         onExploreServices={() => onNavigate('services')}
         onRequestConsultation={() => onOpenConsultation()}
       />
 
-      {/* 2. CINEMATIC SECTION 1 (VIDEO_02: 0-10s ONLY) - IT Infrastructure (Desktop: Visual on Right) */}
+      {/* 2. CINEMATIC SECTION 1 (VIDEO_02: Server Room 10s automatic video) - IT Infrastructure (Desktop: Visual on Right) */}
       <CinematicSection
         config={seq2}
         badge="Enterprise Infrastructure"
@@ -44,7 +44,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         accentNote="Proactive 24/7 endpoint telemetry & SLA-backed maintenance"
       />
 
-      {/* 3. CINEMATIC SECTION 2 (VIDEO_03: 0-15s) - Software Development (Desktop: Visual on Left) */}
+      {/* 3. SECTION 2 (VIDEO_03: Clean Architectural Slot) - Software Development (Desktop: Visual on Left) */}
       <CinematicSection
         config={seq3}
         badge="Software & Digital Solutions"
@@ -60,7 +60,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         accentNote="Engineered for high concurrency, security, and long-term maintainability"
       />
 
-      {/* 4. CINEMATIC SECTION 3 (VIDEO_04: 0-10s ONLY) - Careers & Recruitment (Desktop: Visual on Right) */}
+      {/* 4. SECTION 3 (VIDEO_04: Clean Architectural Slot) - Careers & Recruitment (Desktop: Visual on Right) */}
       <CinematicSection
         config={seq4}
         badge="Engineering Careers"
